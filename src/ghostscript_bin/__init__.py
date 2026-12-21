@@ -5,7 +5,11 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
+
+__all__ = ["gs_path", "run", "version"]
 
 
 def gs_path() -> Path:
@@ -15,19 +19,20 @@ def gs_path() -> Path:
 
 def version() -> str:
     """Return the Ghostscript version string."""
-    return subprocess.check_output(
-        [str(gs_path()), "--version"], text=True
-    ).strip()
+    return subprocess.check_output([str(gs_path()), "--version"], text=True).strip()
 
 
 def run(
-    args: list[str], **kwargs: object
-) -> subprocess.CompletedProcess[str]:
+    args: Sequence[str | os.PathLike[str]],
+    *,
+    check: bool = False,
+    **kwargs: Any,
+) -> subprocess.CompletedProcess[Any]:
     """Run gs with the given arguments.
 
     Accepts the same keyword arguments as subprocess.run.
     """
-    return subprocess.run([str(gs_path()), *args], **kwargs)  # noqa: S603
+    return subprocess.run([str(gs_path()), *args], check=check, **kwargs)
 
 
 def _main() -> None:

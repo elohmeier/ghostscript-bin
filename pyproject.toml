@@ -1,5 +1,5 @@
 [build-system]
-requires = ["scikit-build-core"]
+requires = ["scikit-build-core>=0.10"]
 build-backend = "scikit_build_core.build"
 
 [project]
@@ -9,6 +9,24 @@ description = "Ghostscript (gs) binary distribution"
 readme = "README.md"
 requires-python = ">=3.9"
 license = "AGPL-3.0-or-later"
+keywords = ["ghostscript", "gs", "pdf", "postscript", "binary"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Printing",
+]
 
 [project.scripts]
 gs = "ghostscript_bin:_main"
@@ -18,7 +36,7 @@ Homepage = "https://github.com/elohmeier/ghostscript-bin"
 Repository = "https://github.com/elohmeier/ghostscript-bin"
 
 [tool.scikit-build]
-wheel.py-api = ""
+wheel.py-api = "py3"
 wheel.packages = ["src/ghostscript_bin"]
 
 [tool.semantic_release]
@@ -27,12 +45,12 @@ build_command = ""
 
 [tool.cibuildwheel]
 archs = ["auto64"]
-build = ["cp313-*", "cp314-*"]
+build = ["cp313-*", "cp314-*", "cp315-*"]
 skip = "*-musllinux*"
-test-command = "gs --version && python -c \"import ghostscript_bin; print(ghostscript_bin.version())\""
+test-command = "gs --version && python -c \"import pathlib, shutil, tempfile, ghostscript_bin; print(ghostscript_bin.version()); d = pathlib.Path(tempfile.mkdtemp()); out = d / 'test.pdf'; ghostscript_bin.run(['-q', '-dBATCH', '-dNOPAUSE', '-sDEVICE=pdfwrite', f'-sOutputFile={out}', '-c', 'showpage'], check=True); assert out.read_bytes().startswith(b'%PDF-'); shutil.rmtree(d)\""
 
 [tool.cibuildwheel.linux]
-before-all = "yum install -y autoconf automake libtool"
+before-all = "dnf install -y autoconf automake libtool"
 
 [tool.cibuildwheel.macos]
 before-all = "brew install automake"
